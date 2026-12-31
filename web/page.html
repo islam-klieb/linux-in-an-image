@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux in an image, by Islam-klieb</title>
+<meta name="author" content="Islam-klieb">
+<style>
+/*XTERM_CSS*/
+html, body { margin: 0; height: 100%; background: #14161f; }
+body { display: flex; flex-direction: column; color: #c9cede; font: 14px ui-monospace, Consolas, monospace; }
+header { padding: 12px 16px; border-bottom: 1px solid #2a2e40; }
+header b { color: #ffb454; font-weight: 600; }
+#picture { position: absolute; z-index: 20; inset: 0; margin: auto; width: min(100%, 160vh - 100px); aspect-ratio: 8 / 5; max-height: 100%; image-rendering: pixelated; background: #000; }
+#picture[hidden] { display: none; }
+#screen { position: relative; flex: 1; min-height: 0; padding: 12px 16px; overflow: hidden; }
+.xterm-viewport { background: transparent !important; }
+</style>
+</head>
+<body>
+<header><b>Linux in an image</b> by <b>Islam-klieb</b> &nbsp;running on his own RISC-V CPU, written in C++</header>
+<div id="screen"><canvas id="picture" width="320" height="200" hidden></canvas></div>
+<script>/*XTERM_JS*/</script>
+<script>/*CPU_JS*/</script>
+<script>
+const FILES = /*FILES*/;
+
+async function unpack(text)
+{
+  const packed = Uint8Array.from(atob(text), c => c.charCodeAt(0));
+  const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+const screenBox = document.getElementById("screen");
+const terminal = new Terminal({
+  fontSize: innerWidth < 600 ? 11 : 15,
+  fontFamily: "ui-monospace, Consolas, Menlo, monospace",
+  cursorBlink: true,
+  scrollback: 5000,
+  theme: { background: "#14161f", foreground: "#dfe3f0", cursor: "#ffb454" }
+});
+terminal.open(screenBox);
+
+function fit()
+{
+  const cell = terminal._core._renderService.dimensions.css.cell;
+  if (!cell.width) return;
+  const cols = Math.floor((screenBox.clientWidth - 48) / cell.width);
+  const rows = Math.floor((screenBox.clientHeight - 24) / cell.height);
+  terminal.resize(Math.max(cols, 20), Math.max(rows, 5));
+}
+fit();
+addEventListener("resize", fit);
+terminal.focus();
+screenBox.addEventListener("click", () => terminal.focus());
+
+let output = [];
+function showOutput()
+{
+  if (output.length)
+  {
+    terminal.write(new Uint8Array(output));
+    output = [];
+  }
+}
+
+async function main()
+{
+  const [wasm, image, tree, extra] = await Promise.all(
+    [FILES.wasm, FILES.image, FILES.tree, FILES.extra].map(unpack));
+  // Every character the UART prints with cout arrives here.
+  const cpu = await createCpu({ wasmBinary: wasm, stdout: c => { if (c !== null) output.push(c & 255); } });
+
+  function copy(bytes)
+  {
+    const address = cpu._malloc(bytes.length);
+    cpu.HEAPU8.set(bytes, address);
+    return address;
+  }
+  const imageAt = copy(image);
+  const treeAt = copy(tree);
+  const extraAt = copy(extra);
+
+  // The screen of our machine: copy the finished picture to the page.
+  const canvas = document.getElementById("picture");
+  const pen = canvas.getContext("2d");
+  const image320 = pen.createImageData(320, 200);
+  let lastPicture = 0;
+
+  function showPicture()
+  {
+    const count = cpu._pictureCount();
+    if (count !== lastPicture)
+    {
+      lastPicture = count;
+      canvas.hidden = !cpu._isScreenOn();
+      const from = cpu._getPicture();
+      const bytes = cpu.HEAPU8;
+      const to = image320.data;
+      for (let i = 0; i < to.length; i += 4)
+      {
+        to[i] = bytes[from + i + 2];
+        to[i + 1] = bytes[from + i + 1];
+        to[i + 2] = bytes[from + i];
+        to[i + 3] = 255;
+      }
+      pen.putImageData(image320, 0, 0);
+    }
+    requestAnimationFrame(showPicture);
+  }
+
+  let on = false;
+  let timer = 0;
+
+  function start()
+  {
+    cpu._startMachine(imageAt, image.length, treeAt, tree.length, extraAt, extra.length);
+    lastPicture = 0;
+    canvas.hidden = true;
+    on = true;
+    loop();
+  }
+
+  function loop()
+  {
+    const state = cpu._runMachine(12);
+    showOutput();
+    if (state === 0)
+    {
+      on = false;
+      terminal.write("\r\nThe machine is off. Press any key to start it again.\r\n");
+      return;
+    }
+    timer = setTimeout(loop, state === 2 ? 5 : 0);
+  }
+
+  terminal.onData(text =>
+  {
+    if (!on)
+    {
+      terminal.reset();
+      start();
+      return;
+    }
+    for (const byte of new TextEncoder().encode(text))
+    {
+      cpu._pressKey(byte);
+    }
+  });
+
+  start();
+  showPicture();
+}
+
+main().catch(error => terminal.write("\r\nCould not start: " + error + "\r\n"));
+</script>
+</body>
+</html>

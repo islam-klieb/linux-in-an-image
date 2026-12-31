@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><style>
+body{margin:0;width:1200px;height:800px;background:#14161f;color:#dfe3f0;font-family:"DejaVu Sans Mono",monospace;position:relative;overflow:hidden}
+#chip{position:absolute;left:380px;top:130px;width:440px;height:440px;background:#1d2030;border:4px solid #ffb454;border-radius:18px;box-sizing:border-box;padding:34px 36px;font-size:24px;line-height:1.7}
+#chip i{font-style:normal;color:#7fd1b9}#chip b{color:#ffb454}
+p{position:absolute;left:0;right:0;text-align:center;margin:0}
+</style><svg width=1200 height=800 style="position:absolute"></svg>
+<div id=chip><i>~ #</i> uname -m<br>riscv32<br><i>~ #</i> ls /<br>bin dev etc lib<br><i>~ #</i> <span style="background:#ffb454">&nbsp;</span><br><br><b style="font-size:26px">ISLAM-KLIEB<br>RISC-V CPU</b></div>
+<p style="top:626px;font-size:42px;font-weight:bold">There is Linux inside this image</p>
+<p style="top:700px;font-size:25px;color:#8d94ac">rename linux.png to linux.html and open it</p>
+<p style="top:748px;font-size:22px;color:#ffb454">by Islam-klieb</p>
+<script>
+const s=document.querySelector('svg');let h='';
+for(let i=0;i<10;i++){const o=165+i*41.5;const e=(i%3)*34;
+ h+=`<path d="M380 ${o}H${250-e}V${o+(i-4.5)*9}H${70+e}"/><path d="M820 ${o}H${950+e}V${o+(i-4.5)*9}H${1130-e}"/>`;
+ const c=[70+e,1130-e];for(const x of c)h+=`<circle cx=${x} cy=${o+(i-4.5)*9} r=6 />`;
+ const v=415+i*41;h+=`<path d="M${v} 130V${70-(i%2)*22}"/><circle cx=${v} cy=${70-(i%2)*22} r=6 />`}
+s.innerHTML='<g fill="#ffb454" stroke="#4a5170" stroke-width=4>'+h.replaceAll('<path','<path fill="none"')+'</g>';
+</script>

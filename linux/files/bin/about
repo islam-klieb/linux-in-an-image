@@ -1,0 +1,6 @@
+#!/bin/sh
+# Prints the story line by line.
+while IFS= read -r line; do
+  echo "$line"
+  usleep 120000
+done < /etc/about

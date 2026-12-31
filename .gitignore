@@ -1,0 +1,4 @@
+*.exe
+snake/snake.elf
+snake/snake.bin
+web/linux.html

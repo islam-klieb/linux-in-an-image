@@ -1,0 +1,15 @@
+[2J[H
+  [4;38;5;240m                                                            [0m
+
+  [38;5;215m[1mLINUX IN AN IMAGE[0m
+  [38;5;245mby[0m Islam-klieb
+
+  [4;38;5;240m                                                            [0m
+
+  Everything you see is running inside a picture,
+  on a RISC-V CPU built from zero in C++.
+
+  [38;5;115mabout[0m    the story of this project
+  [38;5;115msnake[0m    a small game
+  [38;5;115mls /[0m     look around
+

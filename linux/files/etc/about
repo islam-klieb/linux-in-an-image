@@ -1,0 +1,43 @@
+
+  [1mYou opened a picture.[0m
+  Inside it there is a web page.
+  Inside the page there is a CPU.
+  Inside the CPU there is Linux, and you are typing in it.
+
+  [4;38;5;240m                                                            [0m
+
+  [38;5;215m[1mTHE GOAL[0m
+
+  Build a CPU from zero, strong enough to run Linux,
+  and hide all of it inside one image under 2 MB.
+
+  [38;5;215m[1mTHE SHEET[0m
+
+  The RISC-V instruction set, RV32IMA: 59 instructions.
+  I followed it one family at a time.
+  Each instruction became a few lines of C++.
+
+  [38;5;215m[1mWHAT I BUILT[0m
+
+  [38;5;115mThe CPU[0m         fetch, decode, execute, update PC
+  [38;5;115mThe machine[0m     memory, timer, UART, traps, screen
+  [38;5;115mThe image[0m       CPU, Linux and page, packed in one PNG
+
+  [38;5;215m[1mWHAT RUNS ON TOP[0m
+
+  [38;5;115mLinux 6.8[0m       ready image from mini-rv32ima
+  [38;5;115mMicro Snake[0m     type snake to play
+  [38;5;115mxterm.js[0m        the terminal you are looking at
+
+  [38;5;215m[1mTHE PROOF[0m
+
+  [1m61 of 61[0m        official RISC-V tests passed
+  [1m1.7 MB[0m          the whole computer, in one image
+
+  [4;38;5;240m                                                            [0m
+
+  [38;5;245mAn AI assistant (Claude) helped with the parts that were new[0m
+  [38;5;245mto me or outside my experience, including their code.[0m
+
+  Islam-klieb, Egypt, 2026
+
